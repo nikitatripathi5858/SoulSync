@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: soulsync
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && python -c "from pathlib import Path; assert Path('frontend/dist/index.html').is_file()"
+    startCommand: gunicorn --no-control-socket --bind 0.0.0.0:$PORT --workers 1 --threads 3 --timeout 60 wsgi:app
+    healthCheckPath: /api/health
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEMO_MODE
+        value: "false"
+      - key: SOULSYNC_MODE
+        value: showcase
